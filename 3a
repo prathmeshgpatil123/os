@@ -1,0 +1,50 @@
+#include <stdio.h>
+
+struct Process {
+    int pid, at, bt, rt, ct, wt, tat;
+};
+
+int main() {
+    int n, completed = 0, time = 0, smallest;
+    float totalWT = 0, totalTAT = 0;
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    struct Process p[n];
+    for (int i = 0; i < n; i++) {
+        printf("Enter Arrival Time and Burst Time of P%d: ", i + 1);
+        scanf("%d %d", &p[i].at, &p[i].bt);
+        p[i].pid = i + 1;
+        p[i].rt = p[i].bt;
+    }
+    while (completed != n) {
+        smallest = -1;
+        int minRT = 9999;
+        for (int i = 0; i < n; i++) {
+            if (p[i].at <= time && p[i].rt > 0 && p[i].rt < minRT) {
+                minRT = p[i].rt;
+                smallest = i;
+            }
+        }
+        if (smallest == -1) {
+            time++;
+            continue;
+        }
+        p[smallest].rt--;
+        time++;
+        if (p[smallest].rt == 0) {
+            completed++;
+            p[smallest].ct = time;
+            p[smallest].tat = p[smallest].ct - p[smallest].at;
+            p[smallest].wt = p[smallest].tat - p[smallest].bt;
+            totalWT += p[smallest].wt;
+            totalTAT += p[smallest].tat;
+        }
+    }
+    printf("\nPID\tAT\tBT\tCT\tTAT\tWT\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n", p[i].pid, p[i].at, p[i].bt, p[i].ct, p[i].tat, p[i].wt);
+    }
+    printf("\nAverage Turnaround Time = %.2f", totalTAT / n);
+    printf("\nAverage Waiting Time = %.2f\n", totalWT / n);
+    return 0;
+}
